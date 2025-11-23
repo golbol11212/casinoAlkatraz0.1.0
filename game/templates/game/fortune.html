@@ -1,0 +1,63 @@
+{% extends 'pages/base.html' %}
+{% load static %}
+
+{% block title %}Slot Machine "Fortune"{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'game/css/fortune.css' %}?v={% now "U" %}">
+    <link rel="stylesheet" href="{% static 'game/css/fortune_extra.css' %}?v={% now "U" %}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="fortune-container">
+    <h1>Casino "Fortune"</h1>
+    <div class="player-stats">
+        <div class="balance">Balance: <span id="balance-amount">100</span></div>
+    </div>
+    <div class="slot-machine">
+        <div class="reels">
+            <div class="reel" id="reel1">🍒</div>
+            <div class="reel" id="reel2">🍋</div>
+            <div class="reel" id="reel3">🍊</div>
+        </div>
+        <div class="bet-controls">
+            <button id="decrease-bet">-</button>
+            <div class="bet">Bet: <span id="bet-amount">10</span></div>
+            <button id="increase-bet">+</button>
+        </div>
+        <button id="spinButton">Spin</button>
+    </div>
+    <div id="result"></div>
+    <div class="pay-table">
+        <h2>Winning Combinations & Payouts</h2>
+        <p>🍒 + 🍒 + 🍒 = 2x Bet</p>
+        <p>🍋 + 🍋 + 🍋 = 2x Bet</p>
+        <p>🍊 + 🍊 + 🍊 = 2x Bet</p>
+        <p>🍇 + 🍇 + 🍇 = 5x Bet</p>
+        <p>🍉 + 🍉 + 🍉 = 5x Bet</p>
+        <p>🔔 + 🔔 + 🔔 = 10x Bet</p>
+        <p>⭐ + ⭐ + ⭐ = 50x Bet (JACKPOT!)</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+    <script src="{% static 'game/js/fortune.js' %}?v={% now "U" %}"></script>
+{% endblock %}
