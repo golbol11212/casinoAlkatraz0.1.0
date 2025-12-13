@@ -11,6 +11,7 @@
         {% if not user.is_authenticated %}
         <a href="{% url 'register' %}" class="btn btn-primary btn-lg" data-text="Begin Your Legacy"><span class="btn-text">Begin Your Legacy</span></a>
         {% endif %}
+        <button id="christmas-theme-toggle" class="btn btn-secondary btn-lg mt-3">Toggle Christmas Theme</button>
     </div>
 </section>
 
@@ -128,6 +129,22 @@
                     <input type="hidden" name="game_name" value="punto_banco">
                     <input type="hidden" name="target_url" value="{% url 'punto_banco' %}">
                     <button type="submit" class="btn btn-primary">Play Now</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="game-card">
+            <div class="game-image">
+                <img src="{% static 'img/war.png' %}" alt="Война"> {# Добавьте изображение для игры "Война" #}
+            </div>
+            <div class="game-info">
+                <h3 class="game-name">Война</h3>
+                <p class="game-desc">Самый простой выигрыш. Старше карта — твоя победа!</p>
+                <form action="{% url 'track-game-click' %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="game_name" value="war">
+                    <input type="hidden" name="target_url" value="{% url 'war' %}">
+                    <button type="submit" class="btn btn-primary">Играть сейчас</button>
                 </form>
             </div>
         </div>

@@ -29,40 +29,46 @@
     </div>
 </section>
 
-<section class="games-section fade-in">
-    <h2 class="section-title">Рекламні пропозиції</h2>
-    <div class="games-grid">
-        <div class="game-card">
-            <div class="game-info">
-                <h3 class="game-name">Рекламний блок 1</h3>
-                <p class="game-desc">Тут буде відображатися реклама Google AdSense.</p>
-                <ins class="adsbygoogle"
-                     style="display:block"
-                     data-ad-client="ca-pub-YOUR_ADSENSE_PUBLISHER_ID"
-                     data-ad-slot="YOUR_ADSENSE_AD_SLOT_ID_1"
-                     data-ad-format="auto"
-                     data-full-width-responsive="true"></ins>
-                <script>
-                     (adsbygoogle = window.adsbygoogle || []).push({});
-                </script>
+<section class="ads-selection-section fade-in">
+    <h2 class="section-title">Виберіть кількість реклами для перегляду</h2>
+    <div class="ads-form-container">
+        <form id="ads-form" method="post" action="{% url 'start_watching_ads' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="num_ads">Кількість рекламних блоків (1 блок = 100 монет, 10 секунд):</label>
+                <input type="number" id="num_ads" name="num_ads" min="1" value="1" class="form-control">
             </div>
-        </div>
-
-        <div class="game-card">
-            <div class="game-info">
-                <h3 class="game-name">Рекламний блок 2</h3>
-                <p class="game-desc">Тут буде відображатися реклама Google AdSense.</p>
-                <ins class="adsbygoogle"
-                     style="display:block"
-                     data-ad-client="ca-pub-YOUR_ADSENSE_PUBLISHER_ID"
-                     data-ad-slot="YOUR_ADSENSE_AD_SLOT_ID_2"
-                     data-ad-format="auto"
-                     data-full-width-responsive="true"></ins>
-                <script>
-                     (adsbygoogle = window.adsbygoogle || []).push({});
-                </script>
+            <div class="ad-info">
+                <p>Загальна вартість: <span id="total-cost">100</span> монет</p>
+                <p>Загальна тривалість: <span id="total-duration">10</span> секунд</p>
             </div>
-        </div>
+            <button type="submit" class="btn btn-primary">Почати перегляд реклами</button>
+        </form>
     </div>
 </section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const numAdsInput = document.getElementById('num_ads');
+        const totalCostSpan = document.getElementById('total-cost');
+        const totalDurationSpan = document.getElementById('total-duration');
+
+        function updateAdInfo() {
+            const numAds = parseInt(numAdsInput.value);
+            const costPerAd = 100;
+            const durationPerAd = 10;
+
+            if (!isNaN(numAds) && numAds >= 1) {
+                totalCostSpan.textContent = numAds * costPerAd;
+                totalDurationSpan.textContent = numAds * durationPerAd;
+            } else {
+                totalCostSpan.textContent = '0';
+                totalDurationSpan.textContent = '0';
+            }
+        }
+
+        numAdsInput.addEventListener('input', updateAdInfo);
+        updateAdInfo(); // Initial update
+    });
+</script>
 {% endblock %}

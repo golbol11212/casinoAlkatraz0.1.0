@@ -7,40 +7,68 @@
 <section class="hero-v2">
     <div class="hero-v2-content">
         <h1 class="hero-v2-title" data-text="ПЕРЕГЛЯД РЕКЛАМИ">ПЕРЕГЛЯД РЕКЛАМИ</h1>
-        <p class="hero-v2-subtitle">Оберіть кількість реклам для перегляду та отримайте монети.</p>
+        <p class="hero-v2-subtitle">Зачекайте, поки таймер закінчиться, щоб отримати монети.</p>
     </div>
 </section>
 
-<section class="auth-container">
-    <div class="auth-form-container">
-        <div class="auth-header">
-            <h2 class="auth-title">Перегляд реклами</h2>
-            <p class="auth-subtitle">1 реклама = 100 монет.</p>
+<section class="ads-watching-section fade-in">
+    <div class="timer-container">
+        <h2 class="section-title">Час до завершення: <span id="countdown-timer"></span></h2>
+        <div id="ad-display" style="background-color: #f0f0f0; height: 300px; display: flex; align-items: center; justify-content: center; border-radius: 8px; margin-top: 20px;">
+            <p>Тут буде відображатися реклама</p>
         </div>
-        <form method="post">
-            {% csrf_token %}
-            <div class="form-group">
-                <label for="num_ads" data-text="Кількість реклам">Кількість реклам</label>
-                <select id="num_ads" name="num_ads" class="form-control" required>
-                    <option value="1">1 реклама (100 монет)</option>
-                    <option value="2">2 реклами (200 монет)</option>
-                    <option value="3">3 реклами (300 монет)</option>
-                    <option value="5">5 реклам (500 монет)</option>
-                </select>
-            </div>
-            <div class="ad-container" style="margin-top: 20px;">
-                <ins class="adsbygoogle"
-                     style="display:block"
-                     data-ad-client="ca-pub-YOUR_ADSENSE_PUBLISHER_ID"
-                     data-ad-slot="YOUR_ADSENSE_AD_SLOT_ID_3"
-                     data-ad-format="auto"
-                     data-full-width-responsive="true"></ins>
-                <script>
-                     (adsbygoogle = window.adsbygoogle || []).push({});
-                </script>
-            </div>
-            <button type="submit" class="btn btn-primary btn-block submit-btn" data-text="Переглянути"><span class="btn-text">Переглянути</span></button>
-        </form>
     </div>
 </section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const countdownTimerElement = document.getElementById('countdown-timer');
+        let totalDuration = parseInt("{{ request.session.total_ads_duration|default:0 }}"); // Получаем общую длительность из сессии
+
+        if (totalDuration === 0) {
+            countdownTimerElement.textContent = "Реклама не була ініційована.";
+            return;
+        }
+
+        let timer = totalDuration;
+
+        function updateTimer() {
+            countdownTimerElement.textContent = timer + " секунд";
+            if (timer <= 0) {
+                clearInterval(countdownInterval);
+                countdownTimerElement.textContent = "Завершено!";
+                sendCompletionRequest();
+            }
+            timer--;
+        }
+
+        const countdownInterval = setInterval(updateTimer, 1000);
+        updateTimer(); // Initial call to display immediately
+
+        function sendCompletionRequest() {
+            fetch('{% url "complete_ad_watching" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert(data.message);
+                    window.location.href = '{% url "ads-info" %}'; // Перенаправить обратно на страницу информации о рекламе
+                } else {
+                    alert('Ошибка: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка при отправке запроса:', error);
+                alert('Произошла ошибка при завершении просмотра рекламы.');
+            });
+        }
+    });
+</script>
 {% endblock %}

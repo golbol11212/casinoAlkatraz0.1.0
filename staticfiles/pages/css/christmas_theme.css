@@ -1,0 +1,1009 @@
+/* Подключаем праздничные шрифты */
+
+@import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Nunito:wght@300;400;700&display=swap');
+
+
+
+:root {
+
+    /* Рождественская палитра */
+
+    --bg-dark: #0f1c15; /* Темно-хвойный фон */
+
+    --primary: #1e4d3b; /* Зеленая ель */
+
+    --secondary: #8a1c1c; /* Красный ягодный */
+
+    --accent: #ffd700; /* Золото (вместо светло-зеленого) */
+
+    --accent-glow: #ffec8b; /* Светлое золото для свечения */
+
+    --snow: #ffffff;
+
+    --text-light: #f0fdf4;
+
+    
+
+    --font-body: 'Nunito', sans-serif; /* Мягкий округлый шрифт */
+
+    --font-header: 'Mountains of Christmas', cursive; /* Праздничный заголовок */
+
+
+
+    /* Переменные для анимаций гирлянд */
+
+    --anim-duration: 2s;
+
+}
+
+
+
+body {
+
+    font-family: var(--font-body);
+
+    background-color: var(--bg-dark);
+
+    color: var(--text-light);
+
+    margin: 0;
+
+    padding: 0;
+
+    line-height: 1.6;
+
+    overflow-x: hidden;
+
+    /* Падающий снег на фоне (градиент) */
+
+    background-image: 
+
+        radial-gradient(white 1px, transparent 2px),
+
+        radial-gradient(white 1px, transparent 2px);
+
+    background-size: 550px 550px, 350px 350px;
+
+    background-position: 0 0, 200px 150px;
+
+    animation: snow-fall 15s linear infinite;
+
+}
+
+
+
+@keyframes snow-fall {
+
+    0% { background-position: 0 0, 200px 150px; }
+
+    100% { background-position: 550px 1100px, 550px 500px; }
+
+}
+
+
+
+.page-body {
+
+    display: flex;
+
+    flex-direction: column;
+
+    min-height: 100vh;
+
+}
+
+
+
+.container {
+
+    max-width: 1200px;
+
+    margin: 0 auto;
+
+    padding: 0 20px;
+
+}
+
+
+
+/* Header - Эффект морозного стекла */
+
+.header {
+
+    background-color: rgba(15, 28, 21, 0.85);
+
+    backdrop-filter: blur(12px);
+
+    padding: 1rem 0;
+
+    border-bottom: 2px solid var(--secondary);
+
+    position: sticky;
+
+    top: 0;
+
+    z-index: 1000;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+
+    border-image: repeating-linear-gradient(45deg, var(--secondary), var(--secondary) 10px, #ffffff 10px, #ffffff 20px, var(--primary) 20px, var(--primary) 30px) 1;
+
+}
+
+
+
+.header .container {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+}
+
+
+
+.logo {
+
+    font-family: var(--font-header);
+
+    font-size: 3rem;
+
+    font-weight: 700;
+
+    color: var(--secondary);
+
+    text-decoration: none;
+
+    text-transform: capitalize;
+
+    letter-spacing: 1px;
+
+    text-shadow: 2px 2px 0px #fff, 0 0 15px var(--secondary);
+
+    transition: transform 0.3s ease;
+
+}
+
+
+
+.logo:hover {
+
+    transform: rotate(-5deg) scale(1.1);
+
+}
+
+
+
+.nav-links {
+
+    display: flex;
+
+    align-items: center;
+
+}
+
+
+
+.nav-link {
+
+    color: var(--text-light);
+
+    text-decoration: none;
+
+    margin-left: 25px;
+
+    font-size: 1.1rem;
+
+    font-weight: 700;
+
+    position: relative;
+
+    transition: color 0.3s ease;
+
+    padding: 5px 0;
+
+}
+
+
+
+.nav-link:hover, .nav-link.active {
+
+    color: var(--accent);
+
+    text-shadow: 0 0 10px var(--accent-glow);
+
+}
+
+
+
+.nav-link::after {
+
+    content: '❄'; /* Снежинка вместо линии */
+
+    position: absolute;
+
+    font-size: 12px;
+
+    bottom: 0px;
+
+    left: 50%;
+
+    transform: translateX(-50%) scale(0);
+
+    color: var(--accent);
+
+    transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+}
+
+
+
+.nav-link:hover::after, .nav-link.active::after {
+
+    transform: translateX(-50%) scale(1.5);
+
+}
+
+
+
+.user-info {
+
+    display: flex;
+
+    align-items: center;
+
+}
+
+
+
+/* Баланс - стиль "Леденец" или "Золотой слиток" */
+
+.balance {
+
+    margin-left: 25px;
+
+    font-weight: 700;
+
+    font-size: 1.1rem;
+
+    background: linear-gradient(135deg, var(--secondary), #b91d1d);
+
+    padding: 8px 20px;
+
+    border-radius: 25px;
+
+    border: 2px solid #fff;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+
+    animation: gentle-pulse 3s infinite;
+
+}
+
+
+
+.balance-amount {
+
+    color: var(--accent);
+
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+
+}
+
+
+
+/* Main Content */
+
+.content {
+
+    padding-top: 40px;
+
+    padding-bottom: 40px;
+
+    flex-grow: 1;
+
+}
+
+
+
+/* Hero Section */
+
+.hero-v2 {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    height: 70vh;
+
+    text-align: center;
+
+    position: relative;
+
+    overflow: visible;
+
+}
+
+
+
+.hero-v2-title {
+
+    font-family: var(--font-header);
+
+    font-size: 7rem;
+
+    color: var(--accent);
+
+    text-transform: capitalize;
+
+    position: relative;
+
+    text-shadow: 0 5px 15px rgba(0,0,0,0.5), 0 0 30px rgba(255, 215, 0, 0.4);
+
+}
+
+
+
+/* Убрали глич, добавили "шапку снега" на текст */
+
+.hero-v2-title::before {
+
+    content: '';
+
+    position: absolute;
+
+    top: -10px;
+
+    left: 0;
+
+    width: 100%;
+
+    height: 20px;
+
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 20 Q 10 5 20 20 T 40 20 T 60 20 T 80 20 T 100 20 Z" fill="white" opacity="0.8"/></svg>');
+
+    background-size: 50px 20px;
+
+    pointer-events: none;
+
+}
+
+
+
+.hero-v2-title::after {
+
+    display: none; /* Убираем второй глич слой */
+
+}
+
+
+
+.hero-v2-subtitle {
+
+    font-size: 1.8rem;
+
+    color: #e2e8f0;
+
+    margin-top: 10px;
+
+    font-style: italic;
+
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+
+}
+
+
+
+/* Games Section */
+
+.games-section {
+
+    padding: 60px 0;
+
+}
+
+
+
+.section-title {
+
+    font-family: var(--font-header);
+
+    text-align: center;
+
+    font-size: 3.5rem;
+
+    margin-bottom: 50px;
+
+    color: var(--secondary); /* Красный заголовок */
+
+    text-shadow: -1px -1px 0 #fff, 1px 1px 0 #000;
+
+    font-weight: 700;
+
+    position: relative;
+
+    display: inline-block;
+
+    width: 100%;
+
+}
+
+
+
+.section-title::before, .section-title::after {
+
+    content: '🎄';
+
+    margin: 0 15px;
+
+    font-size: 2.5rem;
+
+    vertical-align: middle;
+
+}
+
+
+
+.games-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+
+    gap: 40px;
+
+}
+
+
+
+.game-card {
+
+    background: linear-gradient(180deg, rgba(30, 77, 59, 0.8) 0%, rgba(15, 28, 21, 0.9) 100%);
+
+    backdrop-filter: blur(5px);
+
+    border-radius: 15px;
+
+    overflow: hidden;
+
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+    border: 2px solid var(--accent);
+
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+
+    display: flex;
+
+    flex-direction: column;
+
+    position: relative;
+
+}
+
+
+
+/* Эффект свечения при наведении (вместо вращения градиента) */
+
+.game-card:hover {
+
+    transform: translateY(-15px) scale(1.02);
+
+    box-shadow: 0 15px 35px rgba(255, 215, 0, 0.2), 0 0 15px var(--accent);
+
+    border-color: #fff;
+
+}
+
+
+
+.game-image {
+
+    height: 200px;
+
+    overflow: hidden;
+
+    border-bottom: 4px solid var(--secondary); /* Красная лента */
+
+}
+
+
+
+.game-image img {
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: cover;
+
+    transition: transform 0.6s ease;
+
+}
+
+
+
+.game-card:hover .game-image img {
+
+    transform: scale(1.15) rotate(2deg);
+
+}
+
+
+
+.game-info {
+
+    padding: 25px;
+
+    flex-grow: 1;
+
+    display: flex;
+
+    flex-direction: column;
+
+    position: relative;
+
+    z-index: 2;
+
+}
+
+
+
+.game-name {
+
+    font-family: var(--font-header);
+
+    font-size: 2rem;
+
+    margin-bottom: 15px;
+
+    color: var(--accent);
+
+    font-weight: 700;
+
+}
+
+
+
+.game-desc {
+
+    color: #cbd5e1;
+
+    margin-bottom: 25px;
+
+    flex-grow: 1;
+
+}
+
+
+
+/* Features Section v2 */
+
+.features-section-v2 {
+
+    display: flex;
+
+    justify-content: space-around;
+
+    padding: 60px 0;
+
+    gap: 30px;
+
+}
+
+
+
+.feature-v2-card {
+
+    background: rgba(255, 255, 255, 0.05);
+
+    border: 1px solid rgba(255,255,255,0.1);
+
+    border-radius: 20px;
+
+    padding: 30px;
+
+    text-align: center;
+
+    transition: all 0.3s ease;
+
+    flex: 1;
+
+    position: relative;
+
+    overflow: hidden;
+
+}
+
+
+
+.feature-v2-card:hover {
+
+    background: rgba(255, 255, 255, 0.1);
+
+    transform: translateY(-5px);
+
+}
+
+
+
+.feature-v2-icon {
+
+    font-size: 3.5rem;
+
+    margin-bottom: 15px;
+
+    color: var(--secondary);
+
+    filter: drop-shadow(0 0 5px rgba(255,0,0,0.5));
+
+}
+
+
+
+.feature-v2-title {
+
+    font-family: var(--font-header);
+
+    font-size: 2rem;
+
+    color: var(--accent);
+
+    margin-bottom: 10px;
+
+}
+
+
+
+/* Auth Forms - Стиль подарочной коробки */
+
+.auth-container {
+
+    padding: 60px 0;
+
+}
+
+
+
+.auth-form-container {
+
+    width: 100%;
+
+    max-width: 450px;
+
+    padding: 40px;
+
+    background: linear-gradient(145deg, #1a3c2f, #0f221b);
+
+    border-radius: 12px;
+
+    border: 3px solid var(--accent);
+
+    box-shadow: 0 0 30px rgba(0,0,0,0.5);
+
+    position: relative;
+
+}
+
+
+
+/* Бантик на форме */
+
+.auth-form-container::before {
+
+    content: '';
+
+    position: absolute;
+
+    top: -15px;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: 60px;
+
+    height: 60px;
+
+    background: var(--secondary);
+
+    border-radius: 50%;
+
+    z-index: -1;
+
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+
+}
+
+
+
+.auth-title {
+
+    font-family: var(--font-header);
+
+    font-size: 3rem;
+
+    color: var(--accent);
+
+    margin-bottom: 10px;
+
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+
+}
+
+
+
+.form-control {
+
+    background-color: rgba(0,0,0,0.3);
+
+    border: 2px solid #2d5a46;
+
+    border-radius: 8px;
+
+    color: var(--text-light);
+
+}
+
+
+
+.form-control:focus {
+
+    outline: none;
+
+    border-color: var(--accent);
+
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+
+}
+
+
+
+/* Кнопки - Стиль красной ленты */
+
+.btn {
+
+    display: inline-block;
+
+    padding: 12px 25px;
+
+    text-decoration: none;
+
+    border-radius: 50px; /* Округлые кнопки */
+
+    font-weight: 700;
+
+    font-size: 1rem;
+
+    text-transform: uppercase;
+
+    transition: all 0.3s ease;
+
+    border: none;
+
+    cursor: pointer;
+
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+
+}
+
+
+
+.btn-primary {
+
+    background: linear-gradient(to right, var(--secondary), #c0392b);
+
+    color: #fff;
+
+    border: 1px solid #ff9999;
+
+}
+
+
+
+.btn-primary:hover {
+
+    background: linear-gradient(to right, #c0392b, var(--secondary));
+
+    transform: translateY(-3px);
+
+    box-shadow: 0 0 20px rgba(192, 57, 43, 0.6);
+
+}
+
+
+
+.submit-btn {
+
+    background: var(--accent);
+
+    color: var(--bg-dark);
+
+    border: none;
+
+    border-radius: 8px;
+
+    font-family: var(--font-header);
+
+    font-size: 1.5rem;
+
+    letter-spacing: 2px;
+
+    overflow: hidden;
+
+}
+
+
+
+.submit-btn:hover {
+
+    background: var(--accent-glow);
+
+    box-shadow: 0 0 25px var(--accent);
+
+    color: #000;
+
+}
+
+
+
+/* Убираем старый глич на кнопках */
+
+.submit-btn::before, .submit-btn::after {
+
+    display: none;
+
+}
+
+
+
+/* Profile Page */
+
+.profile-card {
+
+    background: linear-gradient(145deg, #1e4d3b, #0f221b);
+
+    border: 1px solid var(--accent);
+
+}
+
+
+
+.profile-avatar {
+
+    background-color: #fff;
+
+    color: var(--secondary);
+
+    border: 4px dashed var(--secondary);
+
+}
+
+
+
+.history-table th {
+
+    color: var(--accent);
+
+    font-family: var(--font-header);
+
+    font-size: 1.3rem;
+
+    border-bottom: 2px solid var(--secondary);
+
+}
+
+
+
+/* Footer */
+
+.footer {
+
+    background-color: #0b140f;
+
+    text-align: center;
+
+    padding: 30px 0;
+
+    border-top: 4px solid var(--secondary);
+
+    color: #888;
+
+}
+
+
+
+/* Bonus Games Section (обновлено для рождества) */
+
+.bonus-games-section {
+
+    background: #2b0a0a; /* Темно-бордовый */
+
+    background-image:
+
+        radial-gradient(circle at 15% 50%, rgba(255, 215, 0, 0.1), transparent 25%),
+
+        radial-gradient(circle at 85% 30%, rgba(30, 77, 59, 0.2), transparent 25%);
+
+    border-top: 2px dashed var(--accent);
+
+    border-bottom: 2px dashed var(--accent);
+
+}
+
+
+
+.bonus-games-section .game-card {
+
+    background: rgba(255, 255, 255, 0.05);
+
+    border: 1px solid var(--accent);
+
+}
+
+
+
+.bonus-games-section .game-name {
+
+    color: var(--accent);
+
+    text-shadow: 0 0 5px var(--accent);
+
+}
+
+
+
+/* Анимации */
+
+@keyframes gentle-pulse {
+
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.4); }
+
+    70% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(255, 215, 0, 0); }
+
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+
+}
+
+
+
+@keyframes float {
+
+    0% { transform: translatey(0px); }
+
+    50% { transform: translatey(-15px); }
+
+    100% { transform: translatey(0px); }
+
+}
+
+
+
+/* Messages */
+
+.message.success {
+
+    background-color: var(--primary);
+
+    border: 1px solid var(--accent);
+
+}
+
+
+
+.message.error {
+
+    background-color: var(--secondary);
+
+    border: 1px solid #fff;
+
+}

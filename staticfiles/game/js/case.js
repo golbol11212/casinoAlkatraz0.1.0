@@ -7,21 +7,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const exitBtn = document.getElementById('exit-btn');
 
     let currentMainBalance = 0;
-    const caseType = 'silver'; // Тип кейса для этого файла
-    const caseCost = 500; // Вартість срібного кейса
+    // Получаем caseType и caseCost из атрибутов данных HTML
+    const mainWrapper = document.querySelector('.main-wrapper');
+    const caseType = mainWrapper.dataset.caseType;
+    const caseCost = parseFloat(mainWrapper.dataset.caseCost);
 
     let isOpening = false;
 
     async function fetchBalances() {
         try {
-            const response = await fetch('/accounts/get_balances/');
-            console.log('Response from get_balances:', response);
+            const response = await fetch('/accounts/get_balance/'); // Изменено на существующий URL
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
             const data = await response.json();
-            console.log('Data from get_balances:', data);
-            currentMainBalance = data.main_balance;
+            currentMainBalance = data.balance; // Изменено на 'balance'
             updateUI();
         } catch (error) {
             console.error('Ошибка при получении балансов:', error);
@@ -36,65 +36,69 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mainBalanceSpan) {
             mainBalanceSpan.textContent = currentMainBalance.toFixed(2);
         }
-        openCaseBtn.textContent = `Открыть ${amount} серебряный кейс(-а) (${totalCost} очков)`;
+        openCaseBtn.textContent = `Открыть ${amount} ${caseType} кейс(-а) (${totalCost.toFixed(2)} очков)`;
 
         openCaseBtn.disabled = isOpening || currentMainBalance < totalCost;
         caseAmountInput.disabled = isOpening;
     }
 
-    function generateSingleItem() {
-        const points = Math.floor(Math.random() * 991) + 10;
-        let rarity = 'common';
-        if (points > 950) rarity = 'legendary';
-        else if (points > 800) rarity = 'mythical';
-        else if (points > 500) rarity = 'rare';
-        else if (points > 200) rarity = 'uncommon';
-        return { points, rarity };
+    function generateSingleItem(winningPoints) {
+        const items = [];
+        // Добавляем 49 случайных элементов
+        for (let i = 0; i < 49; i++) {
+            const points = Math.floor(Math.random() * 241) + 10; // 10 - 250
+            let rarity = 'common';
+            if (points > 200) rarity = 'rare';
+            else if (points > 100) rarity = 'uncommon';
+            items.push({ points, rarity });
+        }
+        // Вставляем выигрышный элемент на 44-ю позицию (индекс 43)
+        let winningRarity = 'common';
+        if (winningPoints > 200) winningRarity = 'rare';
+        else if (winningPoints > 100) winningRarity = 'uncommon';
+        items.splice(43, 0, { points: winningPoints, rarity: winningRarity }); // Вставляем на 44-ю позицию
+
+        return items;
     }
 
     function createCaseElement() {
         const caseContainer = document.createElement('div');
         caseContainer.className = 'case-container';
-        
         const reels = document.createElement('div');
         reels.className = 'reels';
-        
         const pointer = document.createElement('div');
         pointer.className = 'pointer';
-        
         caseContainer.appendChild(reels);
         caseContainer.appendChild(pointer);
-        
         return { caseContainer, reels };
     }
 
-    function runSpinAnimation(reelsElement) {
+    function runSpinAnimation(reelsElement, winningPoints) {
         return new Promise(resolve => {
             reelsElement.style.transition = 'none';
             reelsElement.style.left = '0';
             reelsElement.innerHTML = '';
 
-            const reelItems = Array.from({ length: 50 }, generateSingleItem);
-            const winningItem = generateSingleItem();
-            reelItems[44] = winningItem;
+            const reelItems = generateSingleItem(winningPoints);
 
             reelItems.forEach(item => {
                 const itemDiv = document.createElement('div');
                 itemDiv.classList.add('item', item.rarity);
-                itemDiv.textContent = `${item.points}`;
+                itemDiv.textContent = `${item.points.toFixed(2)}`; // Округляем до двух знаков после запятой
                 reelsElement.appendChild(itemDiv);
             });
 
             setTimeout(() => {
-                const randomSpeed = 4 + Math.random() * 2; // 4-6 seconds
+                const randomSpeed = 4 + Math.random() * 2;
                 reelsElement.style.transition = `left ${randomSpeed}s cubic-bezier(0.25, 1, 0.5, 1)`;
                 const containerWidth = reelsElement.parentElement.offsetWidth;
-                const itemWidth = 100;
-                const offset = Math.random() * (itemWidth - 40) - (itemWidth / 2 - 20);
-                const winningPosition = 44 * itemWidth - (containerWidth / 2) + (itemWidth / 2) + offset;
+                const itemWidth = 100; // Ширина одного элемента
+                // Позиция выигрышного элемента (44-й элемент, индекс 43)
+                const winningItemIndex = 43;
+                const offset = Math.random() * (itemWidth - 40) - (itemWidth / 2 - 20); // Небольшое смещение для реалистичности
+                const winningPosition = winningItemIndex * itemWidth - (containerWidth / 2) + (itemWidth / 2) + offset;
                 reelsElement.style.left = `-${winningPosition}px`;
-
-                setTimeout(() => resolve(winningItem.points), randomSpeed * 1000);
+                setTimeout(() => resolve(winningPoints), randomSpeed * 1000);
             }, 100);
         });
     }
@@ -123,25 +127,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const data = await response.json();
             currentMainBalance = data.new_main_balance;
-            updateUI(); // Додано для оновлення UI
+            updateUI();
 
             const spinPromises = [];
-            for (let i = 0; i < amount; i++) {
+            // data.individual_winnings будет массивом выигрышей для каждого кейса
+            for (let i = 0; i < data.individual_winnings.length; i++) {
                 const { caseContainer, reels } = createCaseElement();
                 casesArea.appendChild(caseContainer);
-                spinPromises.push(runSpinAnimation(reels));
+                spinPromises.push(runSpinAnimation(reels, data.individual_winnings[i]));
             }
 
             const winnings = await Promise.all(spinPromises);
             const totalWinnings = winnings.reduce((sum, points) => sum + points, 0);
 
-            totalWinningsText.textContent = `Общий выигрыш: ${totalWinnings} очков!`;
+            totalWinningsText.textContent = `Общий выигрыш: ${totalWinnings.toFixed(0)} очков!`; // Округляем до целых чисел
             totalWinningsText.classList.add('winning-animation');
 
         } catch (error) {
             console.error('Ошибка при открытии кейса:', error);
             totalWinningsText.textContent = `Ошибка: ${error.message}`;
-            // Можно показать сообщение об ошибке пользователю
+            alert(`Ошибка: ${error.message}`); // Более заметное сообщение об ошибке
         } finally {
             isOpening = false;
             updateUI();
@@ -160,7 +165,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     caseAmountInput.addEventListener('input', updateUI);
-
     if (exitBtn) {
         exitBtn.addEventListener('click', () => {
             window.location.href = '/';

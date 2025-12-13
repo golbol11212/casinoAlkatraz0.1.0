@@ -1,0 +1,56 @@
+{% extends 'pages/base.html' %}
+{% load static %}
+
+{% block title %}Война - Godsait Casino{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'game/css/war.css' %}">
+
+<div class="game-container-war fade-in">
+    <div class="game-header">
+        <h1>Война</h1>
+        <div class="balance-info">
+            Баланс: $<span id="bank-amount">{{ user.balance }}</span>
+        </div>
+    </div>
+
+    <div class="game-area">
+        <div class="dealer-section">
+            <h2>Дилер</h2>
+            <div id="dealer-cards" class="card-container"></div>
+        </div>
+
+        <div class="player-section">
+            <h2>Вы</h2>
+            <div id="player-cards" class="card-container"></div>
+        </div>
+    </div>
+
+    <p id="message">Сделайте вашу ставку, чтобы начать новую игру.</p>
+
+    <div class="controls-wrapper">
+        <div class="bet-controls">
+            <button class="bet-btn" data-bet="10">$10</button>
+            <button class="bet-btn" data-bet="50">$50</button>
+            <button class="bet-btn" data-bet="100">$100</button>
+            <button class="bet-btn" data-bet="500">$500</button>
+            <button class="bet-btn" data-bet="1000">$1000</button>
+        </div>
+        <div class="controls">
+            <button id="start-game-btn" class="game-btn" disabled>Сделать ставку</button>
+            <button id="go-to-war-btn" class="game-btn" disabled>Война</button>
+            <button id="surrender-btn" class="game-btn" disabled>Сдаться</button>
+            <button id="new-game-btn" class="game-btn">Новая игра</button>
+            <button id="exit-btn" class="game-btn">Выход</button>
+        </div>
+    </div>
+</div>
+
+<form id="back-form" method="post" action="/game/update_redirect/" style="display: none;">
+    {% csrf_token %}
+    <input type="hidden" name="balance" id="balance-input">
+    <input type="hidden" name="game_name" value="war">
+</form>
+
+<script src="{% static 'game/js/war.js' %}"></script>
+{% endblock %}

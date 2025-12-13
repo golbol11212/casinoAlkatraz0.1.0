@@ -1,0 +1,378 @@
+/* Общие стили для контейнера игры */
+.game-container-war {
+    background: linear-gradient(145deg, rgba(0, 68, 69, 0.6), rgba(0, 40, 40, 0.6)); /* Более глубокий градиент */
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(0, 247, 255, 0.7), 0 0 15px rgba(0, 247, 255, 0.3) inset; /* Усиленная тень и внутренняя тень */
+    padding: 35px;
+    margin: 30px auto;
+    max-width: 950px;
+    color: var(--text-light);
+    font-family: var(--font-body);
+    text-align: center;
+    animation: fadeIn 1s ease-out forwards; /* Увеличиваем время анимации */
+    border: 1px solid var(--accent-secondary); /* Добавляем тонкую рамку */
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.game-header h1 {
+    color: var(--accent);
+    margin-bottom: 20px;
+    font-size: 2.8em;
+    text-shadow: 0 0 15px var(--accent), 0 0 25px rgba(0, 247, 255, 0.4); /* Более выразительная тень */
+    font-family: var(--font-header);
+    letter-spacing: 1px;
+}
+
+.balance-info {
+    font-size: 1.4em;
+    margin-bottom: 25px;
+    color: var(--text-light);
+}
+
+.balance-info #bank-amount {
+    color: var(--accent-secondary);
+    font-weight: bold;
+    animation: pulse 2s infinite alternate; /* Изменяем анимацию пульсации */
+    text-shadow: 0 0 8px var(--accent-secondary);
+}
+
+/* Секции игрока и дилера */
+.game-area {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.dealer-section, .player-section {
+    background: linear-gradient(135deg, rgba(0, 68, 69, 0.7), rgba(0, 50, 50, 0.7)); /* Градиент для секций */
+    backdrop-filter: blur(8px);
+    border-radius: 15px;
+    padding: 25px;
+    margin: 15px;
+    flex: 1;
+    min-width: 320px;
+    box-shadow: 0 0 20px rgba(0, 247, 255, 0.4), inset 0 0 10px rgba(0, 247, 255, 0.2); /* Усиленная тень */
+    border: 1px solid var(--accent); /* Более выразительная рамка */
+    transition: transform 0.3s ease-out, box-shadow 0.3s ease-out;
+}
+
+.dealer-section:hover, .player-section:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 247, 255, 0.6), inset 0 0 15px rgba(0, 247, 255, 0.3);
+}
+
+.dealer-section h2, .player-section h2 {
+    color: var(--accent); /* Используем var(--accent) */
+    font-size: 1.8em;
+    margin-bottom: 15px;
+    font-family: var(--font-header);
+}
+
+.player-section h2 {
+    color: var(--accent-secondary); /* Используем var(--accent-secondary) */
+}
+
+.card-container {
+    display: flex;
+    justify-content: center;
+    min-height: 150px;
+    gap: 10px;
+    flex-wrap: wrap;
+    perspective: 1000px; /* Для 3D-эффектов */
+}
+
+/* Стили для карт */
+.card {
+    width: 110px; /* Немного увеличиваем размер карты */
+    height: 155px;
+    background: linear-gradient(160deg, #ffffff, #f0f0f0); /* Мягкий градиент для лицевой стороны */
+    border: 2px solid var(--secondary); /* Более выразительная рамка */
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.6em;
+    font-weight: bold;
+    color: #222;
+    position: relative;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.3); /* Усиленная тень */
+    transition: transform 0.4s ease-out, opacity 0.4s ease-out, box-shadow 0.3s ease;
+    transform-style: preserve-3d;
+    transform: translateY(20px) rotateY(0deg); /* Изначальное положение для анимации */
+    opacity: 0;
+}
+
+.card.dealt {
+    transform: translateY(0) rotateY(0deg);
+    opacity: 1;
+    animation: cardDeal 0.5s ease-out forwards; /* Анимация появления карты */
+}
+
+@keyframes cardDeal {
+    from { transform: translateY(20px) rotateY(90deg); opacity: 0; }
+    to { transform: translateY(0) rotateY(0deg); opacity: 1; }
+}
+
+.card.hidden-card {
+    background: linear-gradient(135deg, var(--primary), var(--secondary)); /* Градиент для рубашки */
+    color: transparent;
+    border-color: var(--accent);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), inset 0 0 25px rgba(0, 247, 255, 0.7); /* Усиленная тень */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.2em;
+    color: var(--text-light);
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.7);
+    transform: rotateY(180deg); /* Изначально повернута */
+    transition: transform 0.6s ease-out; /* Плавный переворот */
+}
+
+.card.hidden-card .card-content {
+    display: none;
+}
+
+.card.hidden-card::before {
+    content: '♠'; /* Более стильный символ для рубашки */
+    display: block;
+    color: var(--text-light);
+    font-family: 'Segoe UI Symbol', sans-serif; /* Шрифт для символа */
+    font-size: 1.5em;
+    opacity: 0.8;
+}
+
+.card.revealed {
+    transform: rotateY(0deg); /* Анимация переворота карты */
+}
+
+.card.red {
+    color: #e74c3c; /* Красный для червей и бубен */
+}
+
+.card .corner-value {
+    font-size: 0.6em;
+    position: absolute;
+    padding: 5px;
+}
+
+.card .top-left {
+    top: 0;
+    left: 0;
+}
+
+.card .bottom-right {
+    bottom: 0;
+    right: 0;
+    transform: rotate(180deg);
+}
+
+.card .center-value {
+    font-size: 1.8em;
+    line-height: 1;
+}
+
+.card .suit {
+    font-size: 0.8em;
+    display: block;
+}
+
+/* Сообщения */
+#message {
+    font-size: 1.8em; /* Увеличиваем размер шрифта */
+    margin: 25px 0;
+    color: var(--accent);
+    font-weight: bold;
+    min-height: 1.8em;
+    text-shadow: 0 0 12px var(--accent), 0 0 20px rgba(0, 247, 255, 0.6); /* Усиленная тень */
+    animation: messagePop 0.6s ease-out forwards; /* Анимация появления сообщения */
+}
+
+@keyframes messagePop {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+#message.win {
+    color: var(--accent-secondary); /* Зеленый для выигрыша */
+    text-shadow: 0 0 10px var(--accent-secondary);
+}
+
+#message.lose {
+    color: #e74c3c; /* Красный для проигрыша */
+    text-shadow: 0 0 10px #e74c3c;
+}
+
+#message.push {
+    color: var(--accent); /* Золотой для ничьей/войны */
+    text-shadow: 0 0 10px var(--accent);
+}
+
+/* Элементы управления */
+.controls-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.bet-controls, .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+}
+
+.game-btn, .bet-btn {
+    background: linear-gradient(145deg, var(--primary), var(--secondary)); /* Градиент для кнопок */
+    color: var(--text-light);
+    border: 2px solid var(--accent); /* Более выразительная рамка */
+    border-radius: 10px;
+    padding: 14px 30px; /* Увеличиваем размер кнопок */
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: all 0.3s ease; /* Более плавный переход */
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+    font-family: var(--font-body);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.game-btn:hover, .bet-btn:hover {
+    background: linear-gradient(145deg, var(--secondary), var(--accent)); /* Изменяем градиент при наведении */
+    transform: translateY(-5px) scale(1.02); /* Более выразительный эффект при наведении */
+    box-shadow: 0 10px 25px rgba(0, 247, 255, 0.6);
+    border-color: var(--accent-secondary);
+}
+
+.game-btn:active, .bet-btn:active {
+    transform: translateY(0) scale(0.98);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+}
+
+.game-btn:disabled, .bet-btn:disabled {
+    background: #444; /* Более темный серый */
+    color: #999;
+    cursor: not-allowed;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+    transform: none;
+    border-color: #333;
+}
+
+.bet-btn.active {
+    background-color: var(--accent); /* Активная ставка - золотой */
+    color: var(--bg-dark);
+    font-weight: bold;
+    box-shadow: 0 0 20px var(--accent);
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .game-area {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .dealer-section, .player-section {
+        min-width: unset;
+        width: 90%;
+    }
+
+    .game-container-war {
+        padding: 20px;
+        margin: 20px auto;
+    }
+
+    .game-header h1 {
+        font-size: 2em;
+    }
+
+    .balance-info {
+        font-size: 1.2em;
+    }
+
+    .game-btn, .bet-btn {
+        padding: 10px 20px;
+        font-size: 1em;
+    }
+}
+
+@media (max-width: 480px) {
+    .card {
+        width: 90px; /* Немного увеличиваем карты на маленьких экранах */
+        height: 125px;
+        font-size: 1.3em;
+    }
+
+    .card .center-value {
+        font-size: 1.6em;
+    }
+
+    .game-btn, .bet-btn {
+        width: 100%;
+        margin: 5px 0;
+        padding: 12px 20px;
+        font-size: 1.1em;
+    }
+
+    .bet-controls, .controls {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+/* Анимации */
+@keyframes pulse {
+    0% {
+        text-shadow: 0 0 5px var(--accent-secondary);
+        transform: scale(1);
+    }
+    50% {
+        text-shadow: 0 0 15px var(--accent-secondary), 0 0 25px rgba(0, 247, 255, 0.4);
+        transform: scale(1.03);
+    }
+    100% {
+        text-shadow: 0 0 5px var(--accent-secondary);
+        transform: scale(1);
+    }
+}
+
+/* Дополнительные стили для игровых состояний */
+.game-container-war.game-over {
+    animation: fadeOut 0.8s ease-in forwards;
+}
+
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0.5; filter: grayscale(100%); }
+}
+
+/* Эффект для выигрыша/проигрыша */
+.player-section.win-glow {
+    box-shadow: 0 0 30px var(--accent-secondary), inset 0 0 20px var(--accent-secondary);
+    border-color: var(--accent-secondary);
+    animation: glowWin 1.5s infinite alternate;
+}
+
+.dealer-section.win-glow {
+    box-shadow: 0 0 30px #e74c3c, inset 0 0 20px #e74c3c;
+    border-color: #e74c3c;
+    animation: glowLose 1.5s infinite alternate;
+}
+
+@keyframes glowWin {
+    from { box-shadow: 0 0 20px var(--accent-secondary), inset 0 0 15px var(--accent-secondary); }
+    to { box-shadow: 0 0 40px var(--accent-secondary), inset 0 0 25px var(--accent-secondary); }
+}
+
+@keyframes glowLose {
+    from { box-shadow: 0 0 20px #e74c3c, inset 0 0 15px #e74c3c; }
+    to { box-shadow: 0 0 40px #e74c3c, inset 0 0 25px #e74c3c; }
+}

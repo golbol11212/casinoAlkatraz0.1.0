@@ -23,6 +23,10 @@ urlpatterns = [
     path('fortune/spin/', views.spin_fortune, name='spin_fortune'),
     path('punto_banco/place_bet/', views.place_punto_banco_bet, name='place_punto_banco_bet'),
     path('punto_banco/deal/', views.deal_punto_banco, name='deal_punto_banco'),
+    path('war/', views.war, name='war'),
+    path('start_war_round/', views.start_war_round, name='start_war_round'),
+    path('go_to_war/', views.go_to_war, name='go_to_war'),
+    path('surrender_war/', views.surrender_war, name='surrender_war'),
     
     # URL-ы для Blingo (поиск чисел)
     path('check_blingo_attempts/', views.check_blingo_attempts, name='check_blingo_attempts'),

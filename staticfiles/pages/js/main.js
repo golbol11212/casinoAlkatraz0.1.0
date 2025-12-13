@@ -46,4 +46,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Call the function to update balance when the page loads
     updateHeaderBalance();
+
+    // Christmas theme toggle functionality
+    const christmasThemeToggle = document.getElementById('christmas-theme-toggle');
+    const christmasThemeLink = document.getElementById('christmas-theme-link');
+    const body = document.body;
+
+    // Check for saved theme preference
+    const savedTheme = localStorage.getItem('christmasTheme');
+    if (savedTheme === 'enabled') {
+        christmasThemeLink.disabled = false;
+        body.classList.add('christmas-theme');
+    }
+
+    if (christmasThemeToggle) {
+        christmasThemeToggle.addEventListener('click', () => {
+            if (christmasThemeLink.disabled) {
+                christmasThemeLink.disabled = false;
+                body.classList.add('christmas-theme');
+                localStorage.setItem('christmasTheme', 'enabled');
+            } else {
+                christmasThemeLink.disabled = true;
+                body.classList.remove('christmas-theme');
+                localStorage.setItem('christmasTheme', 'disabled');
+            }
+        });
+    }
 });

@@ -627,6 +627,12 @@ body {
     box-shadow: 0 0 25px var(--accent-secondary);
 }
 
+#christmas-theme-toggle {
+    z-index: 1001; /* Убедимся, что кнопка находится поверх других элементов */
+    position: relative; /* Необходимо для z-index */
+    pointer-events: auto; /* Убедимся, что события мыши работают */
+}
+
 /* Animations */
 .fade-in {
     animation: fadeIn 1s ease-in-out;
@@ -936,4 +942,124 @@ body {
     to {
         transform: rotate(360deg);
     }
+}
+
+/* Ads Selection Section Styles */
+.ads-selection-section {
+    padding: 60px 0;
+    text-align: center;
+}
+
+.ads-form-container {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 40px;
+    background: rgba(13, 13, 13, 0.6);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 20px rgba(0, 247, 255, 0.5);
+}
+
+.ads-form-container .form-group {
+    margin-bottom: 30px;
+}
+
+.ads-form-container label {
+    position: relative;
+    top: auto;
+    left: auto;
+    font-size: 1.2rem;
+    color: var(--accent);
+    opacity: 1;
+    margin-bottom: 10px;
+    display: block;
+    text-align: left;
+}
+
+.ads-form-container .form-control {
+    background-color: var(--bg-dark);
+    border: 2px solid var(--secondary);
+    border-radius: 8px;
+    color: var(--text-light);
+    font-size: 1.1rem;
+    padding: 15px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.ads-form-container .form-control:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+}
+
+.ad-info {
+    margin-top: 25px;
+    margin-bottom: 30px;
+    font-size: 1.2rem;
+    color: var(--text-light);
+    text-align: left;
+    padding: 15px;
+    border: 1px dashed var(--secondary);
+    border-radius: 8px;
+    background-color: rgba(0, 68, 69, 0.2);
+}
+
+.ad-info p {
+    margin: 10px 0;
+}
+
+.ad-info span {
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.ads-form-container .btn-primary {
+    width: 100%;
+    padding: 15px 25px;
+    font-size: 1.2rem;
+    letter-spacing: 0.1em;
+}
+
+/* Ads Watching Section Styles */
+.ads-watching-section {
+    padding: 60px 0;
+    text-align: center;
+}
+
+.timer-container {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 40px;
+    background: rgba(13, 13, 13, 0.6);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 20px rgba(0, 247, 255, 0.5);
+}
+
+.timer-container .section-title {
+    font-size: 3rem;
+    margin-bottom: 30px;
+}
+
+#countdown-timer {
+    color: var(--accent-secondary);
+    text-shadow: 0 0 10px var(--accent-secondary);
+}
+
+#ad-display {
+    min-height: 300px;
+    background-color: var(--primary);
+    border: 2px dashed var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--text-light);
+    border-radius: 8px;
+    margin-top: 30px;
+    box-shadow: 0 0 15px rgba(111, 185, 143, 0.3);
 }

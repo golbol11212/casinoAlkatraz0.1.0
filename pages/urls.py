@@ -12,4 +12,6 @@ urlpatterns = [
     path('crypto-payment/', views.crypto_payment_page, name='crypto-payment'),
     path('mobile-payment/', views.mobile_payment_page, name='mobile-payment'),
     path('watch-ads/', views.watch_ads_page, name='watch-ads'),
+    path('start-watching-ads/', views.start_watching_ads, name='start_watching_ads'),
+    path('complete-ad-watching/', views.complete_ad_watching, name='complete_ad_watching'),
 ]

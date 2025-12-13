@@ -25,6 +25,9 @@ def case_bronze(request):
 def case_gold(request):
     return render(request, 'game/case_gold.html')
 
+def war(request):
+    return render(request, 'game/war.html')
+
 @csrf_exempt
 @login_required
 def open_case(request):
@@ -917,6 +920,237 @@ def update_blackjack_balance(request):
             return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
     
     return JsonResponse({'status': 'error', 'message': 'Only POST requests are allowed'}, status=405)
+
+
+@csrf_exempt
+@login_required
+def start_war_round(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            bet_amount = Decimal(str(data.get('bet_amount', 0)))
+            user = request.user
+
+            if bet_amount <= 0:
+                return JsonResponse({'status': 'error', 'message': 'Сумма ставки должна быть больше нуля.'}, status=400)
+            if user.balance < bet_amount:
+                return JsonResponse({'status': 'error', 'message': 'Недостаточно средств на основном балансе.'}, status=400)
+
+            game_click = GameClick.objects.create(
+                user=user,
+                game_name='war',
+                target_url=request.path,
+                current_balance=user.balance
+            )
+
+            user.balance -= bet_amount
+            user.save()
+
+            request.session['balance'] = float(user.balance)
+            request.session['war_game_click_id'] = game_click.id
+            request.session.modified = True
+
+            # Логика раздачи карт
+            ranks = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A']
+            suits = ['♥', '♦', '♣', '♠']
+            deck = []
+            for _ in range(6): # 6 колод
+                for suit in suits:
+                    for rank in ranks:
+                        deck.append({'rank': rank, 'suit': suit, 'value': ranks.index(rank)})
+            random.shuffle(deck)
+
+            player_card = deck.pop()
+            dealer_card = deck.pop()
+
+            message = ""
+            result = ""
+            winnings = Decimal('0.00')
+
+            if player_card['value'] > dealer_card['value']:
+                winnings = bet_amount * 2
+                user.balance += winnings
+                message = f'Ваша карта старше! Вы выиграли ${winnings:.2f}!'
+                result = 'win'
+            elif dealer_card['value'] > player_card['value']:
+                message = 'Карта дилера старше. Вы проиграли.'
+                result = 'lose'
+            else:
+                message = 'Карты равны! Объявляется ВОЙНА!'
+                result = 'war'
+            
+            user.save()
+            request.session['balance'] = float(user.balance)
+            request.session.modified = True
+
+            # Обновляем GameClick только если раунд завершен (не война)
+            if result != 'war':
+                game_click.new_balance = user.balance
+                game_click.save()
+                del request.session['war_game_click_id']
+                request.session.modified = True
+
+            GameAttempt.objects.create(
+                user=user,
+                game_name='war',
+                attempts_count=1,
+                game_score=winnings,
+                result=result
+            )
+
+            return JsonResponse({
+                'status': 'success',
+                'player_card': player_card,
+                'dealer_card': dealer_card,
+                'message': message,
+                'result': result,
+                'new_balance': float(user.balance),
+                'game_click_id': game_click.id
+            })
+
+        except json.JSONDecodeError:
+            return JsonResponse({'status': 'error', 'message': 'Недійсний JSON.'}, status=400)
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+    return JsonResponse({'status': 'error', 'message': 'Дозволено лише POST запити.'}, status=405)
+
+
+@csrf_exempt
+@login_required
+def go_to_war(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            initial_bet_amount = Decimal(str(data.get('initial_bet_amount', 0)))
+            game_click_id = data.get('game_click_id')
+            user = request.user
+
+            war_bet_amount = initial_bet_amount # Удваиваем ставку
+            total_bet = initial_bet_amount + war_bet_amount
+
+            if user.balance < war_bet_amount: # Проверяем, хватает ли на удвоение
+                return JsonResponse({'status': 'error', 'message': 'Недостаточно средств для удвоения ставки.'}, status=400)
+
+            try:
+                game_click = GameClick.objects.get(id=game_click_id, user=user)
+            except GameClick.DoesNotExist:
+                return JsonResponse({'status': 'error', 'message': 'GameClick не найден.'}, status=400)
+
+            user.balance -= war_bet_amount # Снимаем дополнительную ставку
+            user.save()
+
+            request.session['balance'] = float(user.balance)
+            request.session.modified = True
+
+            # Логика "Войны"
+            ranks = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A']
+            suits = ['♥', '♦', '♣', '♠']
+            deck = []
+            for _ in range(6): # 6 колод
+                for suit in suits:
+                    for rank in ranks:
+                        deck.append({'rank': rank, 'suit': suit, 'value': ranks.index(rank)})
+            random.shuffle(deck)
+
+            # "Сжигаем" три карты
+            for _ in range(3):
+                if deck: deck.pop()
+
+            player_war_card = deck.pop()
+            dealer_war_card = deck.pop()
+
+            message = ""
+            result = ""
+            winnings = Decimal('0.00')
+
+            if player_war_card['value'] > dealer_war_card['value']:
+                winnings = initial_bet_amount * 2 + war_bet_amount # Выигрыш по первоначальной + возврат обеих ставок
+                user.balance += winnings
+                message = f'Ваша военная карта старше! Вы выиграли войну и получили ${winnings:.2f}!'
+                result = 'win'
+            else:
+                message = 'Военная карта дилера старше или снова равенство. Вы проиграли войну.'
+                result = 'lose'
+            
+            user.save()
+            request.session['balance'] = float(user.balance)
+            request.session.modified = True
+
+            game_click.new_balance = user.balance
+            game_click.save()
+            del request.session['war_game_click_id']
+            request.session.modified = True
+
+            GameAttempt.objects.create(
+                user=user,
+                game_name='war',
+                attempts_count=1,
+                game_score=winnings,
+                result=result
+            )
+
+            return JsonResponse({
+                'status': 'success',
+                'player_war_card': player_war_card,
+                'dealer_war_card': dealer_war_card,
+                'message': message,
+                'result': result,
+                'new_balance': float(user.balance)
+            })
+
+        except json.JSONDecodeError:
+            return JsonResponse({'status': 'error', 'message': 'Недійсний JSON.'}, status=400)
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+    return JsonResponse({'status': 'error', 'message': 'Дозволено лише POST запити.'}, status=405)
+
+
+@csrf_exempt
+@login_required
+def surrender_war(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            initial_bet_amount = Decimal(str(data.get('initial_bet_amount', 0)))
+            game_click_id = data.get('game_click_id')
+            user = request.user
+
+            try:
+                game_click = GameClick.objects.get(id=game_click_id, user=user)
+            except GameClick.DoesNotExist:
+                return JsonResponse({'status': 'error', 'message': 'GameClick не найден.'}, status=400)
+
+            winnings = initial_bet_amount / 2 # Возвращаем половину ставки
+            user.balance += winnings
+            user.save()
+
+            request.session['balance'] = float(user.balance)
+            request.session.modified = True
+
+            game_click.new_balance = user.balance
+            game_click.save()
+            del request.session['war_game_click_id']
+            request.session.modified = True
+
+            GameAttempt.objects.create(
+                user=user,
+                game_name='war',
+                attempts_count=1,
+                game_score=winnings,
+                result='surrender'
+            )
+
+            return JsonResponse({
+                'status': 'success',
+                'message': f'Вы сдались. Половина ставки (${winnings:.2f}) возвращена.',
+                'new_balance': float(user.balance)
+            })
+
+        except json.JSONDecodeError:
+            return JsonResponse({'status': 'error', 'message': 'Недійсний JSON.'}, status=400)
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+    return JsonResponse({'status': 'error', 'message': 'Дозволено лишь POST запросы.'}, status=405)
 
 @csrf_exempt
 @login_required
